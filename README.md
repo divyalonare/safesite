@@ -1,13 +1,21 @@
-# SafeSite
+﻿# SafeSite
 
-SafeSite is a mobile-first prototype for reporting workplace hazards. You can attach a photo, describe the hazard, select a severity level, and pinpoint where it happened. The app uses Ionic Angular, TypeScript, SCSS, and Capacitor.
+SafeSite helps people document workplace hazards on Android or in a browser. Capture a photo, record where the hazard is, and assign a severity level. The dashboard shows saved reports and counts high-severity issues separately so you can review them first.
 
-> **Practice mode**  
-> Submit Report writes the report to the browser console only. No report is saved or sent to a supervisor. Dashboard counts are sample data. Use fictional details and a test image for demos.
+**Reports stay on the device.** Saving a report does not notify a supervisor or emergency services. Follow your workplace reporting procedure for hazards that need attention.
 
-## Run locally
+## What you can do
 
-Use Node.js 24.15 or later in the 24.x series, npm, and Git. You need access to the private repository to clone it.
+- **Document a hazard.** Choose from nine categories, select low, medium, or high severity, and describe what you observed.
+- **Attach evidence.** Take a photo or select one from the gallery. Preview, retake, or remove it before saving.
+- **Record a location.** Enter a building and floor, or request device coordinates and review their estimated accuracy. You can keep both or remove the coordinates.
+- **Review saved reports.** Expand a dashboard entry to see the description, photo, location, severity, timestamp, and status.
+
+New reports start as **Pending**. The dashboard calculates totals from saved records. A high-severity report also counts toward its status, so it only contributes once to the overall total. Assignment and status changes are planned features.
+
+## Run in a browser
+
+Use Git, npm, and Node.js 24.15 or a later 24.x release. No API keys or backend setup are required.
 
 ```sh
 git clone https://github.com/divyalonare/safesite.git
@@ -16,46 +24,59 @@ npm ci
 npm start
 ```
 
-Open [localhost:4200](http://localhost:4200). The root route redirects to the dashboard. No backend or API keys are required.
+Open [localhost:4200](http://localhost:4200) or the address printed in the terminal. On desktop, the camera action may open a file picker.
 
-If you already have the Ionic CLI installed, you can run `ionic serve` instead of `npm start`. Ionic normally uses [localhost:8100](http://localhost:8100). Use the URL printed in your terminal.
+### Try a sample report
 
-## Try a report
+1. Select **Report a Hazard** and optionally attach a test image.
+2. Enter **Blocked stairwell** as the title, select **Blocked Emergency Exit**, and choose **High**.
+3. Enter **Building A, floor 2** and describe the issue, for example, **Boxes are blocking the stairwell door**.
+4. Select **Save Report**. Return to the dashboard and expand **Blocked stairwell** under **Saved reports**.
+5. Reload the page at the same address. Confirm the report is still there and the dashboard totals reflect the new entry.
 
-1. Select **Report a Hazard** on the dashboard.
-2. Optionally choose a test image. On desktop, **Take photo** opens a file picker. You can preview, replace, or remove the image.
-3. Enter **Blocked stairwell** as the title, choose **Blocked Emergency Exit**, and select **High**.
-4. Enter **Building A, floor 2** or select **Detect location**. Detection requests device location and displays coordinates with estimated accuracy. Manual entry works even if you deny permission.
-5. Enter **Boxes are blocking the stairwell door** in the description.
-6. Open your browser's developer console and select **Submit Report**. Look for `Hazard Report:` with the form values, a timestamp, and the initial status `Pending`.
+## Build an Android APK
 
-The console entry can include precise coordinates and a temporary image URL. Remove coordinates before submitting if you prefer to use a typed location. Reloading the page clears the form and photo preview.
+The [Android project](android/) is included. Use Android Studio with Android SDK Platform 37, Build Tools 37.0.0, and JDK 21. The minimum supported version is Android 8.0 (API 26).
+
+After running `npm ci`, run these commands from the repository root to prepare the Android project.
+
+```sh
+npm run build
+npx cap sync android
+npx cap open android
+```
+
+1. In Android Studio, wait for Gradle sync to finish. If opening the project manually, choose the **android** subfolder.
+2. Select the **debug** build variant for the **app** module.
+3. Choose **Build → Generate App Bundles or APKs → Generate APKs**. Menu wording varies by Studio version.
+4. Click **Locate** or open the following path from the repository root.
+
+```text
+android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+Install **app-debug.apk** on the test phone. The similarly named `app-debug-androidTest.apk` contains automated tests and has no SafeSite launcher icon.
+
+After changing the Ionic code, repeat `npm run build` and `npx cap sync android` before generating a new APK. If a camera or geolocation task reports a missing Java 21 toolchain, select an installed JDK 21 under **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK**, then sync again.
+
+## Storage and privacy
+
+SafeSite stores reports, attached images, and optional coordinates in IndexedDB. The Android app and each browser profile keep separate data. In a browser, changing the hostname or port also changes which records you see.
+
+There is no cloud backup or cross-device sync. Clearing app or site data, or uninstalling the app, can remove saved reports. Use fictional details and non-sensitive images when demonstrating the app.
 
 ## Explore the code
 
-| File | What to look for |
+Built with Ionic Angular 9, Angular 22, TypeScript, SCSS, and Capacitor 9.
+
+| Area | Implementation |
 | --- | --- |
-| [Application routes](src/app/app.routes.ts) | Default redirect and lazy loading |
-| [Dashboard component](src/app/pages/dashboard/dashboard.page.ts) | Time-based greeting, sample statistics, and navigation |
-| [Dashboard template](src/app/pages/dashboard/dashboard.page.html) | Responsive Ionic grid and Angular loops |
-| [Report component](src/app/pages/report-hazard/report-hazard.page.ts) | Reactive forms, validation, signals, camera, and geolocation |
-| [Report template](src/app/pages/report-hazard/report-hazard.page.html) | Photo preview, severity controls, and field errors |
-| [Capacitor configuration](capacitor.config.ts) | App ID and web build directory |
+| [Dashboard](src/app/pages/dashboard/dashboard.page.ts) | Report counts, severity totals, and navigation |
+| [Report form](src/app/pages/report-hazard/report-hazard.page.ts) | Angular reactive forms, validation, camera, and geolocation |
+| [Report storage](src/app/services/report.service.ts) | IndexedDB transactions, image storage, and reactive updates |
+| [Routes](src/app/app.routes.ts) | Dashboard redirect and lazy-loaded pages |
+| [Android manifest](android/app/src/main/AndroidManifest.xml) | Android permissions and launcher configuration |
 
-## Development commands
+## Development checks
 
-| Command | Purpose |
-| --- | --- |
-| `npm run build` | Build the web app into `www/` |
-| `npm run lint` | Check code style and end-to-end test types |
-| `npm run test:unit` | Run Angular unit tests once |
-| `npx playwright install chromium` | Install the browser for Playwright |
-| `npm run test:e2e` | Run the mobile Chrome browser test |
-
-The [starter browser test](e2e/app.spec.ts) still expects the original Ionic welcome page. It needs updating for the SafeSite dashboard.
-
-## Next steps
-
-- Save reports and photos locally so they survive a restart.
-- Calculate dashboard totals from saved reports and add report history.
-- Add native platform projects and verify camera and location permissions on physical devices.
+Run `npm run test:unit` for unit tests and `npm run lint` for linting, type checks, and formatting. The [Playwright starter test](e2e/app.spec.ts) still targets the original Ionic welcome page. Use the sample report walkthrough above to check the current workflow.
