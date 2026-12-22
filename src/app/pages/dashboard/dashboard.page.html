@@ -1,0 +1,45 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>
+      <div class="brand"><ion-icon name="shield-checkmark" aria-hidden="true"></ion-icon>SafeSite</div>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button id="dashboard-notifications" aria-label="Notifications">
+        <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-popover trigger="dashboard-notifications">
+      <ng-template><div class="ion-padding">No new notifications.</div></ng-template>
+    </ion-popover>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main>
+    <div class="greeting">
+      <h1>{{ greeting }}, {{ userName }}</h1>
+      <p>Here's your safety overview</p>
+    </div>
+    <ion-grid class="stats-grid">
+      <ion-row>
+        @for (stat of stats; track stat.title) {
+        <ion-col [size]="$last && $even ? 12 : 6" size-md="4">
+          <div class="stat-card">
+            <div class="stat-icon" [style.background-color]="stat.background">
+              <ion-icon [name]="stat.icon" [style.color]="stat.color" aria-hidden="true"></ion-icon>
+            </div>
+            <h2>{{ stat.count }}</h2>
+            <p>{{ stat.title }}</p>
+          </div>
+        </ion-col>
+        }
+      </ion-row>
+    </ion-grid>
+    <div class="report-action">
+      <ion-button expand="block" (click)="openReportPage()">
+        <ion-icon slot="start" name="camera-outline" aria-hidden="true"></ion-icon>
+        Report a Hazard
+      </ion-button>
+    </div>
+  </main>
+</ion-content>

@@ -1,0 +1,102 @@
+ion-toolbar {
+  --background: #ffffff;
+  --color: #0f172a;
+  --min-height: 65px;
+}
+
+ion-title {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+ion-content {
+  --background: #f4f6fa;
+}
+
+.greeting {
+  padding: 24px 20px;
+
+  h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+  }
+
+  p {
+    font-size: 14px;
+    color: #64748b;
+    margin-top: 8px;
+  }
+}
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  ion-icon {
+    font-size: 28px;
+    color: #2563eb;
+  }
+}
+ion-buttons {
+  padding-inline-end: 10px;
+}
+ion-button {
+  --color: #334155;
+}
+.stats-grid {
+  padding: 0 14px 24px;
+}
+ion-col {
+  padding: 6px;
+}
+.stat-card {
+  height: 100%;
+  background: white;
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  h2 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 14px 0 5px;
+  }
+  p {
+    font-size: 14px;
+    color: #52637a;
+    margin: 0;
+  }
+}
+.stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  ion-icon {
+    font-size: 24px;
+  }
+}
+.report-action {
+  padding: 0 20px 24px;
+  ion-button {
+    --background: #2563eb;
+    --color: white;
+    --background-activated: #1d4ed8;
+    --border-radius: 14px;
+    --box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    height: 56px;
+    font-size: 16px;
+    font-weight: 600;
+    text-transform: none;
+    margin: 0;
+  }
+  ion-icon {
+    font-size: 23px;
+  }
+}

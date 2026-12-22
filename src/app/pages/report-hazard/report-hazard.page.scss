@@ -1,0 +1,130 @@
+ion-toolbar {
+  --background: white;
+  --color: #0f172a;
+}
+ion-content {
+  --background: #f4f6fa;
+  --color: #0f172a;
+}
+main {
+  max-width: 560px;
+  margin: auto;
+  padding: 24px 20px;
+}
+h1 {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0;
+}
+p {
+  color: #52637a;
+  line-height: 1.5;
+  margin: 8px 0 20px;
+}
+.preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  aspect-ratio: 4/3;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #e7efff;
+  color: #244a92;
+  margin-bottom: 22px;
+  ion-icon {
+    font-size: 44px;
+  }
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    min-height: 0;
+    background: #101828;
+  }
+}
+ion-button {
+  --border-radius: 14px;
+  --background: #2563eb;
+  --color: white;
+  min-height: 52px;
+  text-transform: none;
+  margin: 12px 0;
+  font-weight: 600;
+}
+ion-button[fill] {
+  --background: transparent;
+  --color: #1d4ed8;
+  --border-color: #acc5ff;
+}
+ion-button[fill='clear'],
+[role='alert'] {
+  --color: #be123c;
+  color: #be123c;
+}
+.note {
+  text-align: center;
+  font-size: 14px;
+}
+form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: 24px 0;
+  margin-top: 28px;
+  border-top: 1px solid #dbe2ed;
+  h2 {
+    font-weight: 700;
+    font-size: 21px;
+    margin: 0;
+  }
+  h3 {
+    font-size: 15px;
+    margin: 0 0 10px;
+    font-weight: 600;
+  }
+  p {
+    font-size: 14px;
+    margin: 6px 0 0;
+  }
+  ion-input,
+  ion-select,
+  ion-textarea {
+    --background: white;
+    --color: #0f172a;
+    --border-color: #94a3b8;
+    --border-radius: 12px;
+    --highlight-color-focused: #2563eb;
+    --placeholder-color: #52637a;
+    --placeholder-opacity: 1;
+  }
+  ion-segment {
+    --background: #e2e8f0;
+    padding: 4px;
+    border-radius: 12px;
+  }
+  ion-segment-button {
+    --indicator-color: #2563eb;
+    --color-checked: white;
+    --color: #334155;
+    min-height: 40px;
+    min-width: 0;
+  }
+  [role='status'] {
+    color: #047857;
+    text-align: center;
+  }
+}
+.coordinates {
+  margin-top: 12px;
+  border-radius: 12px;
+  background: #e7efff;
+  padding: 16px 16px 4px;
+  ion-button[fill='clear'] {
+    --color: #1d4ed8;
+    margin: 0;
+    min-height: 44px;
+    --padding-start: 0;
+  }
+}

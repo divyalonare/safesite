@@ -1,0 +1,147 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Report a Hazard</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <main>
+    <h1>Capture evidence</h1>
+    <p>Take a photo from a safe distance or choose one from your gallery.</p>
+    <div class="preview">
+      @if (imageUrl()) {
+      <img [src]="imageUrl()" alt="Selected hazard photo" />
+      } @else {
+      <ion-icon name="camera-outline" aria-hidden="true"></ion-icon>
+      <strong>No photo selected</strong>
+      }
+    </div>
+    @if (error()) {
+    <p role="alert">{{ error() }}</p>
+    }
+    <ion-button expand="block" [disabled]="busy()" (click)="selectPhoto('camera')">
+      <ion-icon slot="start" name="camera-outline" aria-hidden="true"></ion-icon>
+      {{ imageUrl() ? 'Retake photo' : 'Take photo' }}
+    </ion-button>
+    <ion-button expand="block" fill="outline" [disabled]="busy()" (click)="selectPhoto('gallery')">
+      <ion-icon slot="start" name="images-outline" aria-hidden="true"></ion-icon>
+      Choose from gallery
+    </ion-button>
+    @if (imageUrl()) {
+    <ion-button expand="block" fill="clear" [disabled]="busy()" (click)="removePhoto()">
+      <ion-icon slot="start" name="trash-outline" aria-hidden="true"></ion-icon>
+      Remove photo
+    </ion-button>
+    <p class="note">Preview only. Leaving this page clears the photo.</p>
+    }
+    <form
+      [formGroup]="hazardForm"
+      (ngSubmit)="submitReport()"
+      (ionChange)="logged.set(false)"
+      (ionInput)="logged.set(false)"
+    >
+      <header>
+        <h2>Hazard details</h2>
+        <p>Enter a location or use your device coordinates. All other fields are required.</p>
+      </header>
+      <div>
+        <ion-input
+          placeholder="Exposed electrical wiring"
+          maxlength="100"
+          label="Hazard title"
+          labelPlacement="stacked"
+          fill="outline"
+          formControlName="title"
+          aria-describedby="title-error"
+        ></ion-input>
+        @if (fields.title.touched && fields.title.invalid) {
+        <p id="title-error" role="alert">Enter a title with 5 to 100 characters.</p>
+        }
+      </div>
+      <div>
+        <ion-select
+          interface="popover"
+          placeholder="Select category"
+          label="Category"
+          labelPlacement="stacked"
+          fill="outline"
+          formControlName="category"
+          aria-describedby="category-error"
+          >@for (category of categories; track category) {
+          <ion-select-option [value]="category">{{category}}</ion-select-option> }</ion-select
+        >
+        @if (fields.category.touched && fields.category.invalid) {
+        <p id="category-error" role="alert">Select a hazard category.</p>
+        }
+      </div>
+      <div>
+        <h3 id="severity-label">Severity</h3>
+        <ion-segment
+          mode="ios"
+          aria-labelledby="severity-label"
+          aria-describedby="severity-error"
+          formControlName="severity"
+        >
+          @for (level of ['Low','Medium','High']; track level) {<ion-segment-button [value]="level.toLowerCase()"
+            ><ion-label>{{level}}</ion-label></ion-segment-button
+          >}
+        </ion-segment>
+        @if (fields.severity.touched && fields.severity.invalid) {
+        <p id="severity-error" role="alert">Select a severity level.</p>
+        }
+      </div>
+      <div>
+        <ion-input
+          placeholder="Building A, floor 2"
+          [label]="coordinates() ? 'Building or floor (optional)' : 'Location'"
+          labelPlacement="stacked"
+          fill="outline"
+          formControlName="location"
+          aria-describedby="location-error"
+        ></ion-input>
+        @if (coordinates(); as point) {
+        <div class="coordinates" role="status">
+          <strong>{{point.latitude.toFixed(5)}}, {{point.longitude.toFixed(5)}}</strong>
+          <p>Estimated accuracy: {{point.accuracy.toFixed(0)}} m</p>
+          <ion-button type="button" fill="clear" (click)="removeLocation()">Remove coordinates</ion-button>
+        </div>
+        } @else {
+        <ion-button type="button" expand="block" fill="outline" [disabled]="locating()" (click)="detectLocation()">
+          @if (locating()) {
+          <ion-spinner slot="start" name="crescent"></ion-spinner> Detecting location... } @else {
+          <ion-icon slot="start" name="location-outline" aria-hidden="true"></ion-icon> Detect location }
+        </ion-button>
+        @if (locationError()) {
+        <p role="alert">{{locationError()}}</p>
+        } } @if (fields.location.touched && fields.location.invalid) {
+        <p id="location-error" role="alert">Enter the hazard location.</p>
+        }
+      </div>
+      <div>
+        <ion-textarea
+          placeholder="Describe what you observed"
+          [rows]="5"
+          [counter]="true"
+          [maxlength]="500"
+          label="Description"
+          labelPlacement="stacked"
+          fill="outline"
+          formControlName="description"
+          aria-describedby="description-error"
+        ></ion-textarea>
+        @if (fields.description.touched && fields.description.invalid) {
+        <p id="description-error" role="alert">Describe the hazard in 10 to 500 characters.</p>
+        }
+      </div>
+      <div>
+        <p class="note">Practice mode. Reports appear only in the browser console.</p>
+        <ion-button expand="block" type="submit" [disabled]="busy() || locating()">Submit Report</ion-button>
+        @if(logged()){
+        <p role="status">Report logged in the console. Nothing was saved or sent.</p>
+        }
+      </div>
+    </form>
+  </main>
+</ion-content>

@@ -1,0 +1,7 @@
+{
+  "name": "safesite",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
