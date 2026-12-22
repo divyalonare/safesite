@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SafeSite</string>
+    <string name="title_activity_main">SafeSite</string>
+    <string name="package_name">com.example.safesite</string>
+    <string name="custom_url_scheme">com.example.safesite</string>
+</resources>

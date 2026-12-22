@@ -34,13 +34,14 @@
       <ion-icon slot="start" name="trash-outline" aria-hidden="true"></ion-icon>
       Remove photo
     </ion-button>
-    <p class="note">Preview only. Leaving this page clears the photo.</p>
+    <p class="note">This photo will be saved with your report.</p>
     }
     <form
+      [attr.inert]="busy() ? '' : null"
       [formGroup]="hazardForm"
       (ngSubmit)="submitReport()"
-      (ionChange)="logged.set(false)"
-      (ionInput)="logged.set(false)"
+      (ionChange)="saved.set(false)"
+      (ionInput)="saved.set(false)"
     >
       <header>
         <h2>Hazard details</h2>
@@ -136,10 +137,12 @@
         }
       </div>
       <div>
-        <p class="note">Practice mode. Reports appear only in the browser console.</p>
-        <ion-button expand="block" type="submit" [disabled]="busy() || locating()">Submit Report</ion-button>
-        @if(logged()){
-        <p role="status">Report logged in the console. Nothing was saved or sent.</p>
+        <p class="note">Saved on this device only. No supervisor will be notified.</p>
+        <ion-button expand="block" type="submit" [disabled]="busy() || locating()">Save Report</ion-button>
+        @if(saveError()){
+        <p role="alert">{{saveError()}}</p>
+        } @if(saved()){
+        <p role="status">Report saved on this device. Go back to the dashboard to view it.</p>
         }
       </div>
     </form>

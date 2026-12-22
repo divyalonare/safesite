@@ -1,5 +1,7 @@
+import { ReportService } from '../../services/report.service';
+import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import {
   IonContent,
   IonHeader,
@@ -31,6 +33,7 @@ import {
   templateUrl: './dashboard.page.html',
   styleUrls: ['./dashboard.page.scss'],
   imports: [
+    DatePipe,
     IonContent,
     IonHeader,
     IonTitle,
@@ -48,44 +51,36 @@ export class DashboardPage implements OnInit {
   userName = 'Divya';
   greeting = '';
 
-  // Sample counts until we connect the reports database.
-  pending = 5;
-  inProgress = 3;
-  resolved = 4;
-  critical = 2;
-
-  // Critical is a severity, so these reports already belong to a status.
-  get totalReported() {
-    return this.pending + this.inProgress + this.resolved;
-  }
-
+  readonly store = inject(ReportService);
   get stats() {
+    const reports = this.store.reports();
+    const count = (status: string) => reports.filter((report) => report.status === status).length;
     return [
       {
         title: 'Total Reported',
-        count: this.totalReported,
+        count: reports.length,
         icon: 'document-text-outline',
         color: '#2563eb',
         background: '#dbeafe',
       },
-      { title: 'Pending', count: this.pending, icon: 'time-outline', color: '#b45309', background: '#fef3c7' },
+      { title: 'Pending', count: count('Pending'), icon: 'time-outline', color: '#b45309', background: '#fef3c7' },
       {
         title: 'In Progress',
-        count: this.inProgress,
+        count: count('In Progress'),
         icon: 'construct-outline',
         color: '#7c3aed',
         background: '#ede9fe',
       },
       {
         title: 'Resolved',
-        count: this.resolved,
+        count: count('Resolved'),
         icon: 'checkmark-circle-outline',
         color: '#047857',
         background: '#d1fae5',
       },
       {
-        title: 'Critical Issues',
-        count: this.critical,
+        title: 'High Severity',
+        count: reports.filter((report) => report.severity === 'high').length,
         icon: 'warning-outline',
         color: '#be123c',
         background: '#ffe4e6',

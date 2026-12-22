@@ -41,5 +41,29 @@
         Report a Hazard
       </ion-button>
     </div>
+
+    <section class="history">
+      <h2>Saved reports</h2>
+      @if (store.loading()) {
+      <p>Loading reports...</p>
+      } @else if (store.loadError()) {
+      <p role="alert">Could not load all reports from this device.</p>
+      } @else if (!store.reports().length) {
+      <p>No reports saved on this device yet.</p>
+      } @for (report of store.reports(); track report.id) {
+      <details>
+        <summary>
+          {{ report.title }}<span>{{ report.createdAt | date:'medium' }} &middot; {{ report.status }}</span>
+        </summary>
+        <p>{{ report.category }} &middot; {{ report.severity }} severity</p>
+        <p>{{ report.location }}</p>
+        @if (report.coordinates; as point) {
+        <p>{{point.latitude.toFixed(5)}}, {{point.longitude.toFixed(5)}} (accuracy {{point.accuracy.toFixed(0)}} m)</p>
+        }
+        <p>{{ report.description }}</p>
+        @if (report.image) {<img loading="lazy" [src]="report.image" alt="Hazard evidence" />}
+      </details>
+      }
+    </section>
   </main>
 </ion-content>

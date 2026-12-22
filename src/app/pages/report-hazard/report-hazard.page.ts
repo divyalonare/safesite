@@ -1,3 +1,4 @@
+import { ReportService } from '../../services/report.service';
 import { Geolocation } from '@capacitor/geolocation';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Component, inject, OnDestroy, signal } from '@angular/core';
@@ -76,7 +77,9 @@ export class ReportHazardPage implements OnDestroy {
     ],
   });
   readonly fields = this.hazardForm.controls;
-  readonly logged = signal(false);
+  private store = inject(ReportService);
+  readonly saved = signal(false);
+  readonly saveError = signal('');
 
   readonly locating = signal(false);
   readonly locationError = signal('');
@@ -86,7 +89,7 @@ export class ReportHazardPage implements OnDestroy {
     if (this.locating()) return;
     this.locating.set(true);
     this.locationError.set('');
-    this.logged.set(false);
+    this.saved.set(false);
     try {
       const { coords } = await Geolocation.getCurrentPosition({
         enableHighAccuracy: true,
@@ -114,27 +117,36 @@ export class ReportHazardPage implements OnDestroy {
 
   removeLocation() {
     this.coordinates.set(null);
-    this.logged.set(false);
+    this.saved.set(false);
     this.fields.location.setValidators([Validators.required, Validators.pattern(/\S/)]);
     this.fields.location.updateValueAndValidity();
   }
 
-  submitReport() {
+  async submitReport() {
     if (this.locating() || this.busy()) return;
-    this.logged.set(false);
+    this.saved.set(false);
     if (this.hazardForm.invalid) {
       this.hazardForm.markAllAsTouched();
       return;
     }
-    const report = {
-      ...this.hazardForm.getRawValue(),
-      image: this.imageUrl(),
-      coordinates: this.coordinates(),
-      status: 'Pending',
-      createdAt: new Date().toISOString(),
-    };
-    console.log('Hazard Report:', report);
-    this.logged.set(true);
+    this.busy.set(true);
+    this.saveError.set('');
+    try {
+      await this.store.save({
+        ...this.hazardForm.getRawValue(),
+        image: this.imageUrl(),
+        coordinates: this.coordinates(),
+      });
+      this.hazardForm.reset();
+      this.removeLocation();
+      this.locationError.set('');
+      this.removePhoto();
+      this.saved.set(true);
+    } catch {
+      this.saveError.set('Could not save the report. Check device storage and the selected photo, then try again.');
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   constructor() {
@@ -192,7 +204,7 @@ export class ReportHazardPage implements OnDestroy {
   }
 
   removePhoto() {
-    this.logged.set(false);
+    this.saved.set(false);
     this.release(this.imageUrl());
     this.imageUrl.set('');
     this.error.set('');

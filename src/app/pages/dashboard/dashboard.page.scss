@@ -100,3 +100,40 @@ ion-col {
     font-size: 23px;
   }
 }
+.history {
+  padding: 0 20px 40px;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+  h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-top: 0;
+  }
+  details {
+    background: white;
+    padding: 16px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+  }
+  summary {
+    font-weight: 600;
+    cursor: pointer;
+  }
+  span {
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 400;
+    color: #52637a;
+  }
+  p {
+    color: #475569;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+  img {
+    border-radius: 10px;
+    max-height: 360px;
+    object-fit: contain;
+  }
+}
